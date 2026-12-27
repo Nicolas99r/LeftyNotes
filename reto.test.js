@@ -25,4 +25,16 @@ assert.ok(reemplazaTilde('n', 'ñ', 700));
 assert.ok(!reemplazaTilde('e', 'é', 90)); // "creé" tecleado normal
 assert.ok(!reemplazaTilde('a', 'é', 700));
 assert.ok(!reemplazaTilde('a', 'a', 700));
+const tiro = require('./src/tiro.js');
+// en cada nivel, escritorio y celular, existe algún gesto que encesta (con la papelera quieta en el centro)
+for (const [W, H] of [[1200, 900], [375, 700]]) {
+  for (const puntos of [0, 3, 6, 12]) {
+    const m = tiro.nivel(puntos, W, H);
+    const entra = (dx, dy) => { const b = tiro.lanzar(dx, dy, m); for (let i = 0; i < 800 && !b.quieta; i++) tiro.paso(b, m, m.aro.x, 0.005); return b.dentro; };
+    let hay = false;
+    for (let dx = 20; dx <= 260 && !hay; dx += 6) for (let dy = -260; dy <= -20 && !hay; dy += 6) hay = entra(dx, dy);
+    assert.ok(hay, `sin tiro posible: ${W}x${H} nivel ${puntos}`);
+    assert.ok(!entra(-100, -20), 'lanzar hacia atrás no encesta');
+  }
+}
 console.log('ok');

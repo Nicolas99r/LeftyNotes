@@ -19,6 +19,21 @@ const bola = (paso, caja, silueta) => `
 // [paso, ms]: cada vez más apretada; las animaciones del CSS duran lo mismo que su paso
 const LADO_BOLA = 32; // px de cada bola dentro de la caneca
 let intentos = 0;
+const bolasALaVista = () => document.querySelectorAll('.bola-guardada').length;
+
+// Un solo contador: las bolas sin lanzar. Es lo que dice el letrero y la munición del minijuego
+let disponibles = 0;
+
+function contarBolas() {
+  document.querySelector('.caneca-cuenta').textContent = disponibles ? `${disponibles} ${disponibles === 1 ? 'bola' : 'bolas'}` : '';
+}
+
+function gastarBola() {
+  disponibles--;
+  const bolas = document.querySelectorAll('.bola-guardada');
+  if (bolas.length > disponibles) bolas[bolas.length - 1].remove();
+  contarBolas();
+}
 
 // [x, y] en px desde la esquina inferior izquierda de la caneca: primero caben adentro, el resto queda regado
 const ADENTRO = [[34, 8], [70, 9], [52, 11], [30, 30], [73, 32], [51, 35], [28, 54], [76, 55], [52, 59], [39, 77], [65, 79]];
@@ -37,7 +52,7 @@ function apuntar(escena) {
   const bolaEnAire = escena.querySelector('.bola.paso-4');
   const desde = bolaEnAire.getBoundingClientRect();
   const caneca = document.querySelector('.caneca-bolas').getBoundingClientRect();
-  caida = puesto(intentos);
+  caida = puesto(bolasALaVista());
   const x = caida.piso ? caida.borde : caida.x; // si no cabe, primero pega en el aro
   const y = caida.piso ? BORDE_Y : caida.y;
   const dx = caneca.left + x - (desde.left + desde.width / 2);
@@ -48,7 +63,7 @@ function apuntar(escena) {
 }
 
 function encestar() {
-  const { x, y, piso, borde } = caida ?? puesto(intentos);
+  const { x, y, piso, borde } = caida ?? puesto(bolasALaVista());
   caida = null;
   const giro = (intentos * 73) % 360;
   const lado = LADO_BOLA + ((intentos * 5) % 7) - 3; // ninguna bola queda igual
@@ -60,7 +75,9 @@ function encestar() {
   const regadas = bolas.querySelectorAll('.en-piso');
   if (regadas.length > MAX_PISO) regadas[0].remove();
   intentos++;
-  document.querySelector('.caneca-cuenta').textContent = `${intentos} ${intentos === 1 ? 'intento' : 'intentos'}`;
+  disponibles++;
+  contarBolas();
+  LeftyAudio.playHit(piso ? 'borde' : 'adentro', 0.8);
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelector('.caneca').animate(
@@ -72,6 +89,10 @@ function encestar() {
 // Se anima `translate` y no `transform`: transform giraría junto con la bola y saldría de otro lado.
 function rebotar(bola, dx, dy, giro) {
   const salto = azar(24, 55);
+  const dura = azar(850, 1100);
+  // los dos botes que se ven en el piso
+  LeftyAudio.playHit('piso', 0.9, dura * 0.48 / 1000);
+  LeftyAudio.playHit('piso', 0.45, dura * 0.77 / 1000);
   const sube = 'cubic-bezier(0.33, 0.66, 0.66, 1)';
   const baja = 'cubic-bezier(0.33, 0, 0.66, 0.33)';
   const cuadro = (offset, avance, altura, easing) => ({
@@ -89,7 +110,7 @@ function rebotar(bola, dx, dy, giro) {
     cuadro(0.85, 0.94, -salto * 0.13, baja),
     cuadro(0.92, 0.97, 0, 'ease-out'),
     cuadro(1, 1, 0),
-  ], { duration: azar(850, 1100) });
+  ], { duration: dura });
 }
 
 const PASOS = [[1, 70], [2, 90], [3, 110], [4, 130], [5, 850]];
@@ -97,7 +118,10 @@ const PASOS = [[1, 70], [2, 90], [3, 110], [4, 130], [5, 850]];
 async function arrugar(escena) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return encestar();
   for (const [paso, ms] of PASOS) {
-    if (paso === 5) apuntar(escena);
+    if (paso === 5) {
+      apuntar(escena);
+      LeftyAudio.playThrow(); // justo cuando la bola sale volando
+    }
     escena.dataset.paso = paso;
     await new Promise((listo) => setTimeout(listo, ms));
   }

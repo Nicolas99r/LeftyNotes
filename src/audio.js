@@ -18,7 +18,63 @@ class LeftyAudioEngine {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
     } catch (e) {
       console.warn("Web Audio API not supported", e);
+      return;
     }
+    this.cargar('papel', 'assets/sonidos/papel.mp3');
+    this.cargar('lapiz', 'assets/sonidos/lapiz.m4a');
+  }
+
+  // Grabaciones reales. Si aún no cargan (o se abre como archivo), suena el sintetizado o nada
+  async cargar(nombre, url) {
+    try {
+      const datos = await (await fetch(url)).arrayBuffer();
+      (this.muestras ??= {})[nombre] = await this.ctx.decodeAudioData(datos);
+    } catch (e) {
+      console.warn('No se pudo cargar ' + url, e);
+    }
+  }
+
+  // Toca un pedazo de una grabación llevando su pico a `volumen`, así todos quedan parejos
+  trozo(nombre, desde, dur, volumen, { tono = 1, en = 0, agudos = 0 } = {}) {
+    this.resume();
+    const buffer = this.muestras?.[nombre];
+    if (!buffer) return false;
+    const datos = buffer.getChannelData(0);
+    const fin = Math.min(datos.length, Math.floor((desde + dur) * buffer.sampleRate));
+    let pico = 0.001;
+    for (let i = Math.floor(desde * buffer.sampleRate); i < fin; i++) pico = Math.max(pico, Math.abs(datos[i]));
+
+    const t = this.ctx.currentTime + en;
+    const largo = dur / tono;
+    const fuente = this.ctx.createBufferSource();
+    fuente.buffer = buffer;
+    fuente.playbackRate.value = tono;
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(volumen / pico, t + 0.008); // entra y sale sin chasquido
+    gain.gain.setValueAtTime(volumen / pico, t + largo * 0.65);
+    gain.gain.linearRampToValueAtTime(0, t + largo);
+    let salida = fuente;
+    if (agudos) { // quita el ruido de fondo de la grabación
+      const filtro = this.ctx.createBiquadFilter();
+      filtro.type = 'highpass';
+      filtro.frequency.value = agudos;
+      salida = fuente.connect(filtro);
+    }
+    salida.connect(gain).connect(this.ctx.destination);
+    fuente.start(t, desde, dur);
+    return true;
+  }
+
+  // Lanzar: el roce del papel saliendo de la mano
+  playThrow() {
+    this.trozo('papel', 2.55, 0.22, 0.22, { tono: 1.5, agudos: 500 });
+  }
+
+  // Golpe de la bola: 'adentro', 'borde' o 'piso'. `fuerza` va de 0 a 1
+  playHit(donde = 'adentro', fuerza = 1, en = 0) {
+    const [tono, volumen] = { adentro: [1, 0.45], borde: [1.35, 0.3], piso: [0.8, 0.22] }[donde];
+    this.trozo('papel', 3.55, 0.25, volumen * Math.max(0.3, Math.min(1, fuerza)), { tono, en });
   }
 
   resume() {
@@ -84,6 +140,17 @@ class LeftyAudioEngine {
   playWritingScratch(toolType = 'gel', speedWpm = 60) {
     this.resume();
     if (!this.ctx) return;
+
+    // trazos buenos de la grabación del lápiz; cada pluma los toca distinto
+    const ahora = this.ctx.currentTime;
+    if (ahora - (this.ultimoTrazo ?? 0) < 0.06) return; // tecleando rápido no se amontonan
+    const trazos = [5.47, 8.82, 10.76, 21.26, 22.17, 23.07, 23.4]; // los que se oyen por encima del ruido
+    this.iTrazo = ((this.iTrazo ?? 0) + 1 + Math.floor(Math.random() * 3)) % trazos.length;
+    const [tono, dur, vol] = { pencil: [1, 0.13, 0.16], gel: [1.3, 0.1, 0.12], fountain: [0.75, 0.13, 0.17], davinci: [0.9, 0.14, 0.17] }[toolType] ?? [1, 0.12, 0.14];
+    if (this.trozo('lapiz', trazos[this.iTrazo], dur, vol, { tono, agudos: 700 })) {
+      this.ultimoTrazo = ahora;
+      return;
+    }
 
     // Calculate volume based on writing speed
     const speedFactor = Math.min(Math.max(speedWpm / 60, 0.5), 2.0);
@@ -240,6 +307,8 @@ class LeftyAudioEngine {
   playPaperCrumple() {
     this.resume();
     if (!this.ctx) return;
+    // la hoja se hace bola en 400 ms: el crujido dura eso y un poquito más
+    if (this.trozo('papel', 1.58, 0.55, 0.4)) return;
 
     const duration = 0.6;
     const now = this.ctx.currentTime;
