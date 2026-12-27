@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://leftynotes.nicoreyes.dev/sitemap.xml

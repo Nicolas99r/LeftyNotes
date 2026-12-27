@@ -3,8 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LeftyNotes — The Southpaw Simulator</title>
-  <meta name="description" content="Simulador interactivo que recrea la frustración física de escribir con la mano izquierda en papel. Experimenta la física del embarre, tinta húmeda y el legendario Modo Da Vinci.">
+  <title>LeftyNotes: el simulador de escribir como zurdo</title>
+  <meta name="description" content="¿Aguantas escribir como zurdo? Juego gratis en el navegador: la mano tapa, la tinta se embarra, hay reto contra reloj y modo Da Vinci en espejo.">
+  <meta name="author" content="Nicolas Reyes">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://leftynotes.nicoreyes.dev/">
+  <meta name="theme-color" content="#3b2414">
+
+  <!-- iconos -->
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/iconos/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <!-- cómo se ve al compartir: WhatsApp, LinkedIn, X... -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LeftyNotes">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:url" content="https://leftynotes.nicoreyes.dev/">
+  <meta property="og:title" content="LeftyNotes: el simulador de escribir como zurdo">
+  <meta property="og:description" content="¿Aguantas escribir como zurdo? Juego gratis en el navegador: la mano tapa, la tinta se embarra, hay reto contra reloj y modo Da Vinci en espejo.">
+  <meta property="og:image" content="https://leftynotes.nicoreyes.dev/assets/compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="La mesa de LeftyNotes: una hoja rayada con la pregunta «¿aguantas escribir como zurdo?» y una bola de papel">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "LeftyNotes",
+    "alternateName": "The Southpaw Simulator",
+    "url": "https://leftynotes.nicoreyes.dev/",
+    "description": "¿Aguantas escribir como zurdo? Juego gratis en el navegador: la mano tapa, la tinta se embarra, hay reto contra reloj y modo Da Vinci en espejo.",
+    "image": "https://leftynotes.nicoreyes.dev/assets/compartir.jpg",
+    "inLanguage": "es",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Cualquiera con navegador",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "COP" },
+    "author": { "@type": "Person", "name": "Nicolas Reyes", "url": "https://github.com/Nicolas99r" }
+  }
+  </script>
+
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="escritorio.css">
   <!-- Google Fonts for retro/notebook handwriting style -->
@@ -13,6 +55,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@400;700&family=Courier+Prime&family=Schoolbell&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
 </head>
 <body class="theme-walnut">
+  <noscript><p>LeftyNotes es un simulador de escribir como zurdo: la mano tapa lo que llevas y la tinta se embarra. Para jugar, activa JavaScript.</p></noscript>
 
   <!-- Lamp Pull Chain (Toggles Lamp / Dark Mode) -->
   <div id="lamp-chain-container">

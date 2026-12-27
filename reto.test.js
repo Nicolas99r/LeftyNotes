@@ -37,4 +37,16 @@ for (const [W, H] of [[1200, 900], [375, 700]]) {
     assert.ok(!entra(-100, -20), 'lanzar hacia atrás no encesta');
   }
 }
+// SEO: el JSON-LD y el manifiesto se leen, y todo archivo que anuncian existe
+const fs = require('fs');
+const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
+const sitio = html.match(/rel="canonical" href="([^"]+)"/)[1];
+JSON.parse(html.match(/application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+const archivos = [
+  ...[...html.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g)].map((m) => m[1]),
+  ...JSON.parse(fs.readFileSync(__dirname + '/site.webmanifest', 'utf8')).icons.map((i) => i.src),
+  html.match(/og:image" content="([^"]+)"/)[1].replace(sitio, ''),
+];
+assert.equal(archivos.length, 8);
+archivos.forEach((a) => assert.ok(fs.existsSync(__dirname + '/' + a), 'falta ' + a));
 console.log('ok');

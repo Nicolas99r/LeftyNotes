@@ -1,0 +1,14 @@
+{
+  "name": "LeftyNotes: el simulador de escribir como zurdo",
+  "short_name": "LeftyNotes",
+  "lang": "es",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#3b2414",
+  "theme_color": "#3b2414",
+  "icons": [
+    { "src": "assets/iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/iconos/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/iconos/icono-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
