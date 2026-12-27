@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeftyNotes — The Southpaw Simulator</title>
+  <meta name="description" content="Simulador interactivo que recrea la frustración física de escribir con la mano izquierda en papel. Experimenta la física del embarre, tinta húmeda y el legendario Modo Da Vinci.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="escritorio.css">
+  <!-- Google Fonts for retro/notebook handwriting style -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@400;700&family=Courier+Prime&family=Schoolbell&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="theme-walnut">
+
+  <!-- Lamp Pull Chain (Toggles Lamp / Dark Mode) -->
+  <div id="lamp-chain-container">
+    <div id="lamp-chain-wire"></div>
+    <button id="btn-lamp-chain" aria-label="Apagar la luz" aria-pressed="false" title="Jala la cadena: escribe a oscuras"></button>
+  </div>
+
+  <div class="desk">
+    <!-- Soft Lamp Light Overlay -->
+    <div id="lamp-glow"></div>
+    <div id="apagon" hidden></div>
+
+    <!-- Caneca: aquí se acumulan los intentos -->
+    <div class="caneca">
+      <!-- atrás: sombra, interior oscuro y la malla del fondo -->
+      <svg class="caneca-atras" viewBox="0 0 104 112" aria-hidden="true">
+        <defs>
+          <pattern id="malla" width="11" height="13" patternUnits="userSpaceOnUse"><path d="M0 0 L11 13 M11 0 L0 13" stroke="#c9ced6" stroke-width="1" fill="none"/></pattern>
+          <radialGradient id="sombra"><stop offset="0.4" stop-color="#000" stop-opacity="0.55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+          <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#6d737c"/><stop offset="0.3" stop-color="#f4f6f9"/><stop offset="0.6" stop-color="#9aa1ab"/><stop offset="1" stop-color="#5b616a"/></linearGradient>
+        </defs>
+        <ellipse cx="56" cy="104" rx="60" ry="12" fill="url(#sombra)"/>
+        <path d="M4 12 L16 100 Q52 114 88 100 L100 12 A48 9 0 0 1 4 12 Z" fill="#000" opacity="0.38"/>
+        <path d="M4 12 L16 100 Q52 114 88 100 L100 12 A48 9 0 0 1 4 12 Z" fill="url(#malla)" opacity="0.25"/>
+        <path d="M4 12 A48 9 0 0 1 100 12" fill="none" stroke="#7d838d" stroke-width="4"/>
+      </svg>
+      <div class="caneca-bolas"></div>
+      <!-- adelante: la malla tapa las bolas, por eso se ven adentro -->
+      <svg class="caneca-frente" viewBox="0 0 104 112" aria-hidden="true">
+        <path d="M4 12 L16 100 Q52 114 88 100 L100 12 A48 9 0 0 1 4 12 Z" fill="url(#malla)" opacity="0.85"/>
+        <path d="M4 12 L16 100 M100 12 L88 100" stroke="url(#metal)" stroke-width="3" fill="none"/>
+        <path d="M16 98 Q52 112 88 98 L87 105 Q52 118 17 105 Z" fill="url(#metal)"/>
+        <path d="M4 12 A48 9 0 0 0 100 12" fill="none" stroke="url(#metal)" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <p class="caneca-cuenta" aria-live="polite"></p>
+    </div>
+
+    <!-- Desk Header / Brand -->
+    <header class="desk-header">
+      <div class="brand-container">
+        <h1>LeftyNotes</h1>
+        <span class="tagline">The Southpaw Simulator</span>
+        <div class="encargo">
+          <p class="reto"><span id="reto-titulo"></span>
+            <span id="reto-frase"><span class="hecho"></span><span class="falta"></span></span>
+          </p>
+          <div id="reloj" role="timer" aria-label="Segundos que quedan" hidden><b></b><small>seg</small></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="workspace">
+      
+      <!-- Drawer Controls (Left Side Panel) -->
+      <aside class="drawer-panel" id="stats-drawer">
+        <div class="drawer-tab" id="btn-toggle-drawer">
+          <span class="drawer-tab-icon">📊</span>
+          <span class="drawer-tab-text">Estadísticas</span>
+        </div>
+        <div class="drawer-content">
+          <h2>Panel de Control</h2>
+          
+          <div class="stat-box">
+            <label>Nivel de Frustración</label>
+            <div class="meter-container">
+              <div class="meter-bar" id="frustration-meter" style="width: 0%;"></div>
+            </div>
+            <span class="stat-value" id="frustration-value">0%</span>
+          </div>
+
+          <div class="stat-grid">
+            <div class="mini-stat">
+              <span class="mini-label">Total Escrito</span>
+              <span class="mini-val" id="stat-written">0</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">Smudges (Manchas)</span>
+              <span class="mini-val" id="stat-smudged">0</span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="setting-group">
+            <label for="slider-rotation">Rotación del Cuaderno</label>
+            <div class="slider-wrapper">
+              <input type="range" id="slider-rotation" min="-30" max="30" value="-3">
+              <span class="slider-value" id="val-rotation">-3°</span>
+            </div>
+            <p class="setting-help">Los zurdos suelen inclinar el papel para intentar ver el renglón y evitar mancharse.</p>
+          </div>
+
+          <div class="setting-group">
+            <label for="select-theme">Estilo de Escritorio</label>
+            <select id="select-theme">
+              <option value="theme-walnut">Madera de Nogal</option>
+              <option value="theme-slate">Pizarra Minimalista</option>
+              <option value="theme-leather">Cuero Verde Oficina</option>
+            </select>
+          </div>
+
+        </div>
+      </aside>
+
+      <!-- The Interactive Notebook Container -->
+      <div class="notebook-perspective">
+        <div class="notebook" id="notebook-sheet">
+          <!-- Notebook Spiral Binder on Left -->
+          <div class="spiral-binder">
+            <!-- Rings will be generated dynamically or styled with CSS -->
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+          </div>
+
+          <!-- The Paper Sheet -->
+          <div class="paper">
+            <div class="paper-texture"></div>
+            
+            <!-- Canvas for erasures and background smudges -->
+            <canvas id="stain-canvas"></canvas>
+
+            <!-- Editor Wrapper -->
+            <div id="speculum-mirror" class="espejo-da-vinci hidden" aria-live="polite"><small>en el espejo</small><span id="mirror-reflected-text"></span></div>
+            <div class="editor-area" id="editor-click-target">
+              <!-- Margin line -->
+              <div class="paper-margin"></div>
+
+              <!-- Lines container for line rules -->
+              <div id="paper-lines-bg"></div>
+
+              <!-- The actual text container -->
+              <div id="editor-container" class="editor-content">
+                <!-- Cursor line text elements will be injected here by JS -->
+                <div class="editor-line active-line" data-line="0">
+                  <span class="char-span dummy-char">&nbsp;</span>
+                </div>
+              </div>
+
+              <!-- Visual blinking cursor -->
+              <div id="virtual-cursor" class="v-cursor">
+                <!-- Mano zurda: viaja con el cursor, por encima de la tinta -->
+                <svg class="mano" viewBox="0 0 1344 756" aria-hidden="true">
+                  <clipPath id="silueta-mano"><path d="M0 578 C30 545 60 515 92 498 L122 496 C150 470 168 446 188 420 C215 380 245 320 285 270 C300 255 318 240 345 232 C365 228 385 228 398 230 L282 152 L280 140 L262 128 C255 120 262 108 272 100 C280 96 290 100 296 108 L312 118 L322 111 C332 108 340 112 346 118 L420 180 C432 188 440 200 442 212 L440 222 C470 208 500 204 530 206 C550 206 565 220 580 240 C605 275 640 320 652 345 C660 362 656 372 645 376 L632 378 L668 405 L692 436 L707 458 L700 459 L672 446 L630 424 L618 418 C620 440 620 465 612 474 C600 482 585 478 570 466 L566 478 C562 500 555 515 540 520 C525 522 515 510 510 500 C505 520 495 532 482 530 C468 528 462 510 464 490 L466 478 C455 490 440 500 420 510 C395 530 370 548 340 575 C310 600 280 610 262 622 L250 636 C250 655 252 668 248 680 C235 710 210 735 188 756 L0 756 Z"/></clipPath>
+                  <path d="M0 578 L-1400 1628 L-1210 1805 L188 756 L0 756 Z" fill="#f2efe4"/>
+                  <path d="M0 578 L-1400 1628 M188 756 L-1210 1805" stroke="#8d7f72" stroke-width="5"/>
+                  <image href="assets/mano.webp" width="1344" height="756" clip-path="url(#silueta-mano)"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Desk Accessories (Right Side) -->
+      <div class="desk-accessories">
+        <!-- Ink Dryer Timer Widget -->
+        <div class="accessory-card" id="dryer-widget">
+          <h3>Herramienta Activa</h3>
+          <div class="active-tool-display">
+            <span id="display-tool-icon">🖋️</span>
+            <span id="display-tool-name">Bolígrafo de Gel</span>
+          </div>
+          <div class="dryer-progress-container">
+            <div class="dryer-progress-bar" id="dryer-progress"></div>
+          </div>
+          <span class="dryer-text" id="dryer-status">Húmedo (Seca en 1.5s)</span>
+        </div>
+
+        <!-- Smudge Hand Status Panel -->
+        <div class="accessory-card" id="hand-status-card">
+          <h3>Estado de la Palma</h3>
+          <div class="hand-visual-container">
+            <div id="hand-indicator" class="clean-hand">
+              <!-- Hand graphic/silhouette -->
+              <svg viewBox="0 0 100 100" class="hand-svg">
+                <path d="M50 95 C30 95, 20 80, 20 60 C20 50, 15 45, 12 40 C9 35, 10 32, 14 30 C18 28, 22 32, 25 38 L28 44 C28 44, 28 20, 31 15 C34 10, 39 10, 41 15 L43 35 C43 35, 45 15, 48 10 C51 5, 56 5, 58 10 L60 35 C60 35, 62 18, 65 13 C68 8, 73 8, 75 13 L76 38 C76 38, 78 22, 81 18 C84 14, 89 14, 91 18 C93 22, 91 32, 88 42 L80 65 C75 80, 70 95, 50 95 Z" fill="currentColor"/>
+              </svg>
+              <!-- Dirty marks overlays -->
+              <div id="hand-stain-overlay" class="stain-overlay"></div>
+            </div>
+          </div>
+          <span class="hand-label" id="hand-label-text">Palma Limpia</span>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Hidden native input to capture keyboard events -->
+    <textarea id="hidden-input" aria-label="Escribe aquí la frase" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" autofocus></textarea>
+
+    <!-- Bottom Pen Tray (Desk Drawer Style Drawer or Shelf) -->
+    <footer class="desk-tray">
+      <p id="nota-pluma" role="status" hidden></p>
+      <div class="tray-inner">
+        <span class="tray-label">Estuche de Escritura:</span>
+        <div class="pen-rack">
+          <button class="pen-btn active" id="pen-gel" data-tool="gel" title="Bolígrafo de Gel (Peligro Medio)">
+            <span class="pen-stem gel-stem"></span>
+            <span class="pen-label">Gel</span>
+          </button>
+          <button class="pen-btn" id="pen-pencil" data-tool="pencil" title="Lápiz de Grafito (Peligro Leve)">
+            <span class="pen-stem pencil-stem"></span>
+            <span class="pen-label">Grafito</span>
+          </button>
+          <button class="pen-btn" id="pen-fountain" data-tool="fountain" title="Pluma Fuente (Peligro Extremo)">
+            <span class="pen-stem fountain-stem"></span>
+            <span class="pen-label">Pluma</span>
+          </button>
+          <button class="pen-btn" id="pen-davinci" data-tool="davinci" title="Modo Da Vinci (Peligro Cero - Espejo)">
+            <span class="pen-stem davinci-stem"></span>
+            <span class="pen-label">Da Vinci</span>
+          </button>
+          <button id="btn-clear-paper" class="btn-action danger-btn">Arrugar</button>
+          <button type="button" id="btn-reloj" aria-pressed="false">Contra reloj</button>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <dialog id="inicio" aria-labelledby="inicio-titulo">
+    <div class="etiqueta">
+    <h2 id="inicio-titulo">¿Aguantas escribir como zurdo?</h2>
+    <p>La mano zurda pasa por encima de la tinta fresca. Copia la frase de arriba: solo verás el daño cuando ya sea tarde.</p>
+    <p class="inicio-pista">Cada pluma mancha distinto. Y si te atreves, jala la cadena de la luz.</p>
+    </div>
+    <button type="button" class="modo" data-reloj="false"><strong>Sin afán</strong><span>Copia a tu ritmo.</span></button>
+    <button type="button" class="modo" data-reloj="true"><strong>Contra reloj</strong><span>Unos segundos por frase, desde la primera letra.</span></button>
+  </dialog>
+
+  <dialog id="resultado" aria-labelledby="resultado-titulo" tabindex="-1" autofocus>
+    <h2 id="resultado-titulo"></h2>
+    <p id="resultado-texto"></p>
+    <img id="resultado-img" alt="Tu hoja manchada, lista para compartir">
+    <div class="resultado-botones">
+      <button id="btn-compartir" class="btn-action">Mándaselo a un diestro</button>
+      <button id="btn-otra-vez" class="btn-action">Otro reto</button>
+    </div>
+  </dialog>
+
+  <script src="src/audio.js"></script>
+  <script src="src/stains.js"></script>
+  <script src="src/editor.js"></script>
+  <script src="src/mirror.js"></script>
+  <script src="src/arrugar.js"></script>
+  <script src="src/app.js"></script>
+  <script src="src/reto.js"></script>
+  <script src="src/apagon.js"></script>
+</body>
+</html>

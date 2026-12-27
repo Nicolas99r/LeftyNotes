@@ -1,0 +1,964 @@
+/* ----------------------------------------------------
+   LeftyNotes — The Southpaw Simulator
+   Design System & Visual Aesthetics (Vanilla CSS)
+   ---------------------------------------------------- */
+
+:root {
+  --font-hand: 'Caveat', cursive;
+  --font-school: 'Schoolbell', cursive;
+  --font-ui: 'Outfit', sans-serif;
+  --font-code: 'Courier Prime', monospace;
+
+  /* Theme: Walnut Wood (Default) */
+  --desk-bg: radial-gradient(circle, #4a2c11 0%, #291404 100%);
+  --desk-grain: linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  --paper-bg: #FAF6EE; /* Warm Ivory */
+  --paper-rule: #A0C4DF; /* Retro Cyan Line */
+  --paper-margin-line: #EFA7A7; /* Pastel Pink Margin */
+  --shadow-color: rgba(0, 0, 0, 0.4);
+  
+  /* Active Pen Color variables */
+  --ink-gel: #0b1a30; /* Wet dark blue */
+  --ink-pencil: #555555; /* Graphite gray */
+  --ink-fountain: #002fa7; /* International Klein Blue */
+  --ink-davinci: #5c4033; /* Sepia iron gall ink */
+}
+
+/* Theme: Slate Minimalist */
+.theme-slate {
+  --desk-bg: radial-gradient(circle, #2d3238 0%, #15181b 100%);
+  --desk-grain: linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+}
+
+/* Theme: Green Leather Desk Blotter */
+.theme-leather {
+  --desk-bg: radial-gradient(circle, #103323 0%, #061910 100%);
+  --desk-grain: linear-gradient(0deg, rgba(255,255,255,0.01) 1px, transparent 1px);
+}
+
+/* Global Reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body {
+  font-family: var(--font-ui);
+  background: #111;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  color: #f0f0f0;
+}
+
+/* ----------------------------------------------------
+   Desk Layout & Environment
+   ---------------------------------------------------- */
+.desk {
+  width: 100vw;
+  height: 100vh;
+  background: var(--desk-bg);
+  background-size: 100% 100%, 6px 100%; /* desk grain effect */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Lamp Chain and Light Glow */
+#lamp-chain-container {
+  position: absolute;
+  top: 0;
+  right: 5%;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+
+#lamp-chain-wire {
+  width: 2px;
+  height: 180px;
+  background: linear-gradient(to bottom, #222, #777, #ccc);
+  box-shadow: 1px 0 2px rgba(0,0,0,0.5);
+}
+
+#btn-lamp-chain {
+  width: 16px;
+  height: 28px;
+  background: radial-gradient(circle, #e6b800 20%, #b38600 60%, #664d00 100%);
+  border: 1px solid #444;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.4), inset 0 2px 2px rgba(255,255,255,0.4);
+}
+
+#lamp-glow {
+  position: absolute;
+  top: -20vh;
+  left: 20vw;
+  width: 80vw;
+  height: 140vh;
+  background: radial-gradient(circle, rgba(255, 230, 160, 0.16) 0%, rgba(255, 200, 100, 0.05) 50%, transparent 80%);
+  pointer-events: none;
+  z-index: 10;
+  mix-blend-mode: color-dodge;
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+/* Header style */
+.desk-header {
+  padding: 16px 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.brand-container {
+  text-align: center;
+  text-shadow: 0 4px 10px rgba(0,0,0,0.6);
+}
+
+.brand-container h1 {
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+.brand-container .tagline {
+  font-size: 0.85rem;
+  color: #cca480;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  opacity: 0.8;
+}
+
+/* Main Workspace */
+.workspace {
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 40px;
+  position: relative;
+  z-index: 15;
+}
+
+/* ----------------------------------------------------
+   Drawer Panel (Glassmorphic)
+   ---------------------------------------------------- */
+.drawer-panel {
+  position: absolute;
+  left: -280px; /* Hidden by default */
+  top: 10%;
+  height: 75%;
+  width: 310px;
+  z-index: 50;
+  display: flex;
+  transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.drawer-panel.open {
+  transform: translateX(280px);
+}
+
+.drawer-content {
+  width: 280px;
+  height: 100%;
+  background: rgba(20, 20, 20, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 0 16px 16px 0;
+  padding: 24px;
+  box-shadow: 5px 0 25px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+}
+
+.drawer-tab {
+  width: 30px;
+  height: 120px;
+  background: rgba(40, 40, 40, 0.8);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+  cursor: pointer;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 4px 0 10px rgba(0,0,0,0.3);
+  transition: background 0.3s;
+}
+
+.drawer-tab:hover {
+  background: rgba(60, 60, 60, 0.9);
+}
+
+.drawer-tab-icon {
+  font-size: 1.1rem;
+}
+
+.drawer-tab-text {
+  writing-mode: vertical-lr;
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #ccc;
+  font-weight: 600;
+}
+
+.drawer-content h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding-bottom: 10px;
+}
+
+/* Stat Box & Meters */
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat-box label {
+  font-size: 0.85rem;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.meter-container {
+  width: 100%;
+  height: 12px;
+  background: rgba(0,0,0,0.4);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.meter-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ffcc00, #ff3b30);
+  border-radius: 6px;
+  transition: width 0.3s ease;
+}
+
+.stat-value {
+  font-family: var(--font-code);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #ff3b30;
+  text-align: right;
+  text-shadow: 0 0 5px rgba(255, 59, 48, 0.2);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mini-stat {
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+}
+
+.mini-label {
+  font-size: 0.65rem;
+  color: #888;
+  display: block;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.mini-val {
+  font-family: var(--font-code);
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #eee;
+}
+
+.divider {
+  height: 1px;
+  background: rgba(255,255,255,0.08);
+  margin: 5px 0;
+}
+
+/* Settings and Slider UI */
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setting-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ddd;
+}
+
+.slider-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider-wrapper input[type="range"] {
+  flex-grow: 1;
+  accent-color: #cca480;
+  cursor: pointer;
+}
+
+.slider-value {
+  font-family: var(--font-code);
+  font-size: 0.9rem;
+  min-width: 35px;
+  color: #cca480;
+}
+
+.setting-help {
+  font-size: 0.72rem;
+  color: #8c8c8c;
+  line-height: 1.3;
+  font-style: italic;
+}
+
+.setting-group select {
+  background: rgba(40,40,40,0.8);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 6px;
+  color: #fff;
+  padding: 8px 12px;
+  cursor: pointer;
+  outline: none;
+  font-family: var(--font-ui);
+}
+
+.btn-action {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  transition: background 0.2s, transform 0.1s;
+  font-family: var(--font-ui);
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  margin-top: auto;
+}
+
+.danger-btn {
+  background: #aa3333;
+  color: white;
+  border: 1px solid #772222;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.danger-btn:hover {
+  background: #c93b3b;
+}
+
+.danger-btn:active {
+  transform: scale(0.97);
+}
+
+/* ----------------------------------------------------
+   Notebook Presentation (3D and Tilt)
+   ---------------------------------------------------- */
+.notebook-perspective {
+  perspective: 1000px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+}
+
+.notebook {
+  width: 750px;
+  height: 520px;
+  background: var(--paper-bg);
+  border-radius: 8px;
+  box-shadow: 
+    0 10px 30px rgba(0,0,0,0.4),
+    0 1px 3px rgba(0,0,0,0.2),
+    inset 0 0 20px rgba(0,0,0,0.05);
+  position: relative;
+  display: flex;
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transform: rotateZ(-3deg); /* Default lefty notebook tilt */
+}
+
+/* 3D Binder Rings on the Left Edge */
+.spiral-binder {
+  width: 40px;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  padding: 15px 0;
+  z-index: 35;
+  background: linear-gradient(90deg, rgba(0,0,0,0.15), transparent 40%, rgba(0,0,0,0.08));
+  border-right: 1px dashed rgba(0, 0, 0, 0.06);
+}
+
+.ring {
+  width: 14px;
+  height: 24px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #777 0%, #ddd 25%, #fff 40%, #bbb 60%, #444 100%);
+  box-shadow: 
+    0 4px 5px rgba(0,0,0,0.3),
+    inset 1px 1px 1px rgba(255,255,255,0.8),
+    inset -1px -1px 2px rgba(0,0,0,0.6);
+  position: relative;
+}
+
+/* The loop going "through" the paper */
+.ring::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 18px;
+  background: rgba(0,0,0,0.45);
+  border-radius: 4px;
+  left: -8px;
+  top: 3px;
+  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.8);
+  z-index: -1;
+}
+
+/* ----------------------------------------------------
+   Paper Sheets & Rendering
+   ---------------------------------------------------- */
+.paper {
+  flex-grow: 1;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 8px 8px 0;
+  padding-left: 45px; /* Offset for rings */
+  display: flex;
+  flex-direction: column;
+}
+
+.paper-texture {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: radial-gradient(rgba(0,0,0,0.03) 1px, transparent 0);
+  background-size: 4px 4px;
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Stain Canvas Layer */
+#stain-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Writing/Editor Area */
+.editor-area {
+  flex-grow: 1;
+  position: relative;
+  z-index: 5;
+  cursor: text;
+  padding: 30px 30px 30px 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.paper-margin {
+  position: absolute;
+  left: 70px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--paper-margin-line);
+  z-index: 4;
+}
+
+/* Notebook Horizontal Lines Background */
+#paper-lines-bg {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  background-image: linear-gradient(transparent 31px, var(--paper-rule) 32px);
+  background-size: 100% 32px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Styled text editor overlay */
+.editor-content {
+  position: relative;
+  z-index: 6;
+  margin-top: 3px; /* Align text on lines */
+  margin-left: 70px; /* Write after the margin line */
+  line-height: 32px;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-line {
+  min-height: 32px;
+  height: 32px;
+  display: flex;
+  flex-wrap: nowrap;
+  white-space: pre;
+  position: relative;
+}
+
+/* Individual rendered characters styling */
+.char-span {
+  font-family: var(--font-hand);
+  font-size: 26px;
+  font-weight: 500;
+  display: inline-block;
+  line-height: 32px;
+  height: 32px;
+  position: relative;
+  vertical-align: bottom;
+  margin-top: -4px;
+  color: var(--ink-gel);
+  transition: transform 0.1s;
+  transform-origin: bottom left;
+}
+
+/* Specific ink style overrides */
+.ink-gel {
+  color: var(--ink-gel);
+}
+
+.ink-pencil {
+  color: var(--ink-pencil);
+  opacity: 0.85;
+  filter: contrast(0.9);
+}
+
+.ink-fountain {
+  color: var(--ink-fountain);
+}
+
+.ink-davinci {
+  color: var(--ink-davinci);
+}
+
+/* La letra manchada sigue nítida: el arrastre lo pinta el canvas (stains.js) */
+.smudged-pencil { opacity: 0.8; }
+
+/* Blink cursor styling */
+.v-cursor {
+  position: absolute;
+  width: 2px;
+  height: 24px;
+  background-color: #2b7bc6;
+  z-index: 10;
+  pointer-events: none;
+  visibility: hidden;
+  transition: top 0.05s, left 0.05s;
+}
+
+.v-cursor.blinking {
+  animation: cursor-blink 1s steps(2, start) infinite;
+  visibility: visible;
+}
+
+@keyframes cursor-blink {
+  to { visibility: hidden; }
+}
+
+.dummy-char {
+  width: 0px !important;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Native input area (hidden but capture focus) */
+#hidden-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: -100;
+}
+
+/* ----------------------------------------------------
+   Desk Accessories (Dryer, Palma indicators)
+   ---------------------------------------------------- */
+.desk-accessories {
+  position: absolute;
+  right: 40px;
+  top: 15%;
+  height: 60%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 30;
+  width: 220px;
+}
+
+.accessory-card {
+  background: rgba(30, 30, 30, 0.75);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.accessory-card h3 {
+  font-size: 0.75rem;
+  color: #cca480;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding-bottom: 6px;
+}
+
+/* active tool styling */
+.active-tool-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#display-tool-icon {
+  font-size: 1.6rem;
+}
+
+#display-tool-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #fff;
+}
+
+.dryer-progress-container {
+  width: 100%;
+  height: 8px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.dryer-progress-bar {
+  height: 100%;
+  width: 100%;
+  background: #4cd964;
+  border-radius: 4px;
+  transition: width 0.1s linear, background-color 0.2s;
+}
+
+.dryer-text {
+  font-size: 0.75rem;
+  color: #999;
+}
+
+/* Palma Visualizer */
+.hand-visual-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 5px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 8px;
+}
+
+#hand-indicator {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  color: #d1b89d; /* Natural hand tone */
+  transition: color 0.5s ease;
+}
+
+.hand-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+.stain-overlay {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+/* Hand Stain states */
+#hand-indicator.pencil-stained {
+  color: #c9b3a0;
+}
+#hand-indicator.pencil-stained .stain-overlay {
+  opacity: 0.8;
+  background: radial-gradient(circle at 60% 70%, rgba(40, 40, 40, 0.7) 0%, rgba(90, 90, 90, 0.5) 40%, transparent 70%);
+}
+
+#hand-indicator.ink-stained {
+  color: #c0ab98;
+}
+#hand-indicator.ink-stained .stain-overlay {
+  opacity: 0.9;
+  background: 
+    radial-gradient(circle at 70% 65%, rgba(0, 47, 167, 0.9) 0%, rgba(0, 47, 167, 0.4) 30%, transparent 60%),
+    radial-gradient(circle at 50% 80%, rgba(0, 30, 100, 0.8) 0%, transparent 40%);
+}
+
+.hand-label {
+  font-size: 0.8rem;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* ----------------------------------------------------
+   Pen Tray Footer
+   ---------------------------------------------------- */
+.desk-tray {
+  width: 100%;
+  padding: 15px 30px;
+  background: linear-gradient(to top, rgba(15,15,15,0.9), rgba(30,30,30,0.7));
+  border-top: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 -5px 20px rgba(0,0,0,0.5);
+  backdrop-filter: blur(10px);
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+}
+
+.tray-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.tray-label {
+  font-size: 0.8rem;
+  color: #cca480;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.pen-rack {
+  display: flex;
+  gap: 15px;
+}
+
+.pen-btn {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 8px 16px;
+  color: #bbb;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.2s, background 0.2s, border-color 0.2s, color 0.2s;
+  position: relative;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+}
+
+.pen-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  border-color: rgba(255,255,255,0.25);
+  transform: translateY(-2px);
+}
+
+.pen-btn.active {
+  background: rgba(204, 164, 128, 0.15);
+  color: #cca480;
+  border-color: #cca480;
+  transform: translateY(-5px);
+  box-shadow: 0 4px 10px rgba(204, 164, 128, 0.2);
+}
+
+.pen-btn:active {
+  transform: translateY(-1px);
+}
+
+/* Decorative Pen Stem line in button */
+.pen-stem {
+  width: 4px;
+  height: 20px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.gel-stem { background: linear-gradient(#0b1a30, #6699ff); }
+.pencil-stem { background: linear-gradient(#555, #ccc, #888); }
+.fountain-stem { background: linear-gradient(#002fa7, #cca480); }
+.davinci-stem { background: linear-gradient(#5c4033, #e6b800); }
+
+.hidden {
+  display: none !important;
+}
+
+/* Crumple animation class */
+/* ---------------- El reto ---------------- */
+.reto { margin-top: 8px; color: #d1b89d; font-size: 0.9rem; }
+#reto-frase { display: block; font-family: var(--font-hand); font-size: 1.7rem; color: #fff; }
+#reto-frase .hecho { opacity: 0.35; }
+
+.mano {
+  position: absolute;
+  width: 376px; /* 1344 * 0.28 */
+  height: 212px;
+  left: -197px; /* punta del lapicero (704,456 en la imagen) sobre el cursor */
+  top: -106px;
+  overflow: visible;
+  visibility: visible; /* no parpadea con el cursor */
+  pointer-events: none;
+  transform-origin: 197px 128px;
+  filter: drop-shadow(8px 10px 7px rgba(0, 0, 0, 0.25));
+}
+
+/* Al terminar, la mano se retira y deja ver la hoja */
+.mano { transition: opacity 0.6s, translate 0.6s; }
+.paper.revelar .mano { opacity: 0; translate: -120px 90px; }
+
+#resultado, #inicio {
+  margin: auto;
+  width: min(420px, 92vw);
+  max-height: 92vh;
+  padding: 20px;
+  border: 0;
+  border-radius: 14px;
+  background: #1f1a17;
+  color: #fff;
+  text-align: center;
+  font-family: Outfit, sans-serif;
+}
+#inicio::backdrop, #resultado::backdrop { background: rgba(0, 0, 0, 0.65); }
+#resultado img { width: 100%; max-height: 50vh; object-fit: contain; margin: 12px 0; }
+.resultado-botones { display: flex; gap: 8px; justify-content: center; }
+.resultado-botones .btn-action { margin: 0; }
+
+.editor-content, .editor-line { min-width: 0; }
+
+/* ---------------- Celular y tablet ---------------- */
+@media (max-width: 820px) {
+  .desk, body { height: 100dvh; }
+  .desk { justify-content: flex-start; }
+  .desk-header { padding: 10px 12px; flex-direction: column; text-align: center; }
+  .desk-header h1 { font-size: 1.5rem; }
+  .tagline, .desk-accessories, .drawer-panel, #lamp-chain-container, .spiral-binder { display: none; }
+  .reto { margin-top: 4px; }
+  .reto::after { content: 'Toca la hoja para escribir'; display: block; font-size: 0.75rem; }
+  #reto-frase { font-size: 1.35rem; }
+
+  .workspace { flex: 0 0 auto; padding: 8px 10px; }
+  .notebook-perspective { width: 100%; }
+  .notebook { width: 100%; max-width: 560px; height: 260px; transform: rotateZ(-2deg); }
+  .paper { padding-left: 0; border-radius: 8px; }
+  .paper-margin { left: 22px; }
+  .editor-area { padding: 94px 8px 8px; }
+  .editor-content { margin-left: 22px; min-height: 0; }
+  .mano { transform: scale(0.65); }
+
+  .desk-tray { padding: 8px; }
+  .tray-label { display: none; }
+  .pen-rack { flex-wrap: wrap; justify-content: center; gap: 6px; }
+}
+
+/* Se empieza a escribir más abajo para que la mano quepa en la hoja (30px + renglones de 32) */
+@media (min-width: 821px) { .editor-area { padding-top: 126px; } }
+
+/* ---------------- Arrugar la hoja, cuadro a cuadro ---------------- */
+.notebook-perspective { position: relative; }
+.cuadro { display: none; position: absolute; pointer-events: none; }
+
+.pliegues { inset: 0; width: 100%; height: 100%; z-index: 200; mix-blend-mode: multiply; border-radius: 8px; }
+[data-paso] .mano, [data-paso] .v-cursor { display: none; }
+[data-paso="1"] .pliegues.paso-1,
+[data-paso="2"] .pliegues.paso-2 { display: block; }
+[data-paso] .notebook { transition: scale 0.09s ease-in, rotate 0.09s ease-in; }
+[data-paso="1"] .notebook { scale: 0.93; rotate: 2deg; }
+[data-paso="2"] .notebook {
+  scale: 0.72;
+  rotate: -5deg;
+  clip-path: polygon(2% 3%, 18% 0, 37% 3%, 55% 0, 74% 3%, 98% 1%, 100% 28%, 97% 52%, 100% 76%, 97% 99%, 76% 97%, 52% 100%, 30% 97%, 3% 100%, 0 72%, 3% 47%, 0 22%);
+}
+
+.bola {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 210;
+  filter: drop-shadow(14px 18px 12px rgba(0, 0, 0, 0.45));
+}
+.bola.paso-3 { width: 46%; max-height: 90%; }
+.bola.paso-4 { width: 30%; max-height: 70%; }
+[data-paso="3"] .notebook, [data-paso="4"] .notebook, [data-paso="5"] .notebook { visibility: hidden; }
+[data-paso="3"] .bola.paso-3, [data-paso="4"] .bola.paso-4, [data-paso="5"] .bola.paso-4 { display: block; }
+/* la bola sigue apretándose mientras cambia de cuadro, sin saltos secos */
+[data-paso="3"] .bola.paso-3 { animation: apretar 0.11s ease-out both; }
+[data-paso="4"] .bola.paso-4 { animation: apretar 0.13s ease-out both; }
+[data-paso="5"] .bola.paso-4 { animation: tiro-x 0.85s linear forwards, tiro-y 0.85s forwards; }
+@keyframes apretar { from { scale: 1.3; rotate: -25deg; } }
+/* Tiro parabólico hasta la caneca: avanza parejo (x) mientras sube frenando y cae acelerando (y) */
+@keyframes tiro-x { to { left: calc(50% + var(--dx)); rotate: 300deg; scale: var(--fin); } }
+@keyframes tiro-y {
+  0% { translate: -50% -50%; animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1); }
+  45% { translate: -50% calc(-50% - 170px); animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.33); }
+  100% { translate: -50% calc(-50% + var(--dy)); }
+}
+
+/* ---------------- La caneca ---------------- */
+.caneca { position: absolute; right: 18px; bottom: 84px; width: 104px; height: 112px; z-index: 35; pointer-events: none; transform-origin: 50% 100%; }
+.caneca > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.caneca-bolas { position: absolute; inset: 0; }
+.caneca-frente { z-index: 1; }
+/* las del piso quedan fuera de la malla */
+.bola-guardada.en-piso { z-index: 2; }
+.bola-guardada { position: absolute; translate: -50% 0; aspect-ratio: 139 / 142; filter: brightness(0.94) drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.5)); }
+.caneca-cuenta { position: absolute; width: 100%; top: 100%; text-align: center; font-family: var(--font-hand); font-size: 1.2rem; color: #d1b89d; }
+
+@media (max-width: 820px) {
+  .caneca { right: 16px; bottom: 30px; }
+}
